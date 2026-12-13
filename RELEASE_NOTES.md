@@ -86,6 +86,7 @@ renames **Unreleased** to the version and date, and starts a new empty
 
 ### Fixed
 
+- gpui_platform_windows: Right-clicking a custom title bar's drag area or calling `Window::show_window_menu` now opens the native system menu. ([#457](https://github.com/zed-industries/gpui/issues/457))
 - gpui_platform_windows: On Windows 11, the native window border no longer covers the top edge of content in windows with a custom title bar. ([#481](https://github.com/zed-industries/gpui/pull/481))
 - gpui: A uniform list's underlying `ScrollHandle` now reports the row count, row bounds and visible indices, and can scroll to rows outside the viewport without laying them all out. ([#478](https://github.com/zed-industries/gpui/pull/478))
 - gpui: `UniformListScrollHandle::scroll_to_bottom` now scrolls vertically flipped lists to the bottom without overflowing the item index. ([#478](https://github.com/zed-industries/gpui/pull/478))
