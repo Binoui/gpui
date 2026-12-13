@@ -58,6 +58,24 @@ cargo run -p gpui_visual_tests --release --bin compare_scenes -- --baseline DIR 
 
 `compare_scenes` doesn't need the `test-support` feature, so it builds without GPUI.
 
+## The site
+
+After each run on main, the Visual workflow publishes a site to GitHub Pages, at
+<https://zed-industries.github.io/gpui/>. It shows:
+
+- The runs whose reports are still kept, with charts of failing findings per run and of how
+  much the platforms differ from each other, averaged over all images.
+- Each run's findings, with the baseline, current and difference images side by side, as a
+  swipe, blinking, or as a difference computed in the browser at a tolerance you choose.
+- The newest images and the baseline images, by scene, and a view that compares any image
+  between any two platforms or with the baseline.
+
+`.github/scripts/visual-site.sh` builds the site from the pages in `site/` and the artifacts of
+the runs on main that GitHub still keeps. Older runs keep only their `report.json` once the
+site holds 600 MB of images. To try the pages locally, run the script with `GH_TOKEN` and
+`GITHUB_REPOSITORY` set, and serve the directory it wrote, for example with
+`python3 -m http.server`.
+
 ## Invariant tests
 
 `cargo test -p gpui_visual_tests` checks properties that hold without a reference image. These

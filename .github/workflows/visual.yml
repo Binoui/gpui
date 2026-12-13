@@ -16,6 +16,10 @@ name: Visual
 # run, so they're kept a week. If they all expire, the images of the newest
 # run that passed, kept 30 days, become the baseline: they matched the baseline
 # of their day.
+#
+# After each run on main, the `publish` job rebuilds the GitHub Pages site that
+# shows the newest images, the baseline, and the reports of the runs whose
+# artifacts are still kept. See `.github/scripts/visual-site.sh`.
 on:
   schedule:
     - cron: '0 6 * * *'
@@ -170,3 +174,36 @@ jobs:
           retention-days: 7
           path: visual/baseline
           if-no-files-found: error
+
+  publish:
+    needs: [compare, promote]
+    if: ${{ !cancelled() && github.repository == 'zed-industries/gpui' && github.ref == 'refs/heads/main' && (needs.compare.result == 'success' || needs.compare.result == 'failure' || needs.promote.result == 'success') }}
+    name: Publish the site
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - *checkout
+      - name: Build the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/visual-site.sh visual/site
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: visual/site
+      - name: Deploy the site
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Link this run's page
+        if: ${{ !inputs.promote_run }}
+        env:
+          PAGE_URL: ${{ steps.deploy.outputs.page_url }}
+        run: echo "[Open this run on the site](${PAGE_URL}#/run/${GITHUB_RUN_ID})" >> "$GITHUB_STEP_SUMMARY"
